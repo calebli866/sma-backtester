@@ -5,7 +5,11 @@ data = yf.download("SPY", start="2015-01-01", auto_adjust=True)
 price = data["Close"]["SPY"]
 average = price.rolling(200).mean()
 
-plt.plot(price, label="SPY price")
-plt.plot(average, label="200-day average")
+daily = price.pct_change().fillna(0)
+holding = (price > average).astype(int).shift(1).fillna(0)
+strategy = daily * holding
+
+plt.plot((1 + daily).cumprod(), label="Buy and hold")
+plt.plot((1 + strategy).cumprod(), label="Strategy")
 plt.legend()
 plt.show()
